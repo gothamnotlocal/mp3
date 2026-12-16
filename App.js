@@ -49,7 +49,6 @@ export default function App() {
         const savedCover = await AsyncStorage.getItem(COVER);
         if (alive && savedCover) {
           setCover(savedCover);
-          readCoverColors(savedCover);
         }
       } catch (error) {
         console.warn("GTHM cover restore failed:", error);
@@ -76,21 +75,6 @@ export default function App() {
       }
     } catch (error) { pendingPlay.current = false; console.warn("GTHM track load failed:", error); }
   }, [player, current?.uri]);
-
-  async function readCoverColors(uri) {
-    // Load the optional native color module only when needed. If it is not
-    // linked correctly on a device, the player still opens normally.
-    try {
-      const { getColors } = require("react-native-image-colors");
-      const colors = await getColors(uri, { fallback: FALLBACK, cache: true, key: uri });
-      const chosen = colors?.platform === "ios"
-        ? (colors.background || colors.primary || FALLBACK)
-        : (colors.dominant || colors.average || FALLBACK);
-      if (typeof chosen === "string") setBg(chosen);
-    } catch (error) {
-      console.warn("GTHM cover color extraction unavailable:", error);
-    }
-  }
 
   async function importSongs() {
     try {
@@ -140,7 +124,7 @@ export default function App() {
       await FS.copyAsync({ from: result.assets[0].uri, to: uri });
       setCover(uri);
       await AsyncStorage.setItem(COVER, uri);
-      readCoverColors(uri);
+
     } catch (error) {
       console.warn("GTHM cover import failed:", error);
       Alert.alert("Cover error", "Не удалось загрузить обложку.");
