@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { SafeAreaView, StatusBar, Text, View, Alert } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useAudioPlayer, useAudioPlayerStatus, setAudioModeAsync } from "expo-audio";
@@ -13,6 +13,7 @@ const FALLBACK = "#18232e";
 export default function App() {
   const player = useAudioPlayer(null);
   const status = useAudioPlayerStatus(player);
+  const pendingPlay = useRef(false);
   const [tracks, setTracks] = useState([]);
   const [idx, setIdx] = useState(0);
   const [cover, setCover] = useState(null);
@@ -67,8 +68,13 @@ export default function App() {
 
   useEffect(() => {
     if (!current?.uri || typeof player.replace !== "function") return;
-    try { player.replace(current.uri); }
-    catch (error) { console.warn("GTHM track load failed:", error); }
+    try {
+      player.replace(current.uri);
+      if (pendingPlay.current) {
+        pendingPlay.current = false;
+        player.play();
+      }
+    } catch (error) { pendingPlay.current = false; console.warn("GTHM track load failed:", error); }
   }, [player, current?.uri]);
 
   async function readCoverColors(uri) {
@@ -153,7 +159,14 @@ export default function App() {
 
   function changeTrack(step) {
     if (!tracks.length) return;
+    pendingPlay.current = true;
     setIdx(old => (old + step + tracks.length) % tracks.length);
+  }
+
+  function selectTrack(index) {
+    if (index < 0 || index >= tracks.length) return;
+    pendingPlay.current = true;
+    setIdx(index);
   }
 
   if (!ready) {
@@ -182,7 +195,7 @@ export default function App() {
         onPlay={playPause}
         onNext={() => changeTrack(1)}
         onPrev={() => changeTrack(-1)}
-        onSelect={setIdx}
+        onSelect={selectTrack}
       />
       <View style={{ alignItems: "center", padding: 7 }}>
         <Text style={{ color: "#65717e", fontSize: 9, letterSpacing: 2 }}>GTHM · LOCAL MUSIC</Text>
