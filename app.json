@@ -1,0 +1,19 @@
+{
+  "expo": {
+    "name": "GTHM",
+    "slug": "gthm-player",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "scheme": "gthm",
+    "userInterfaceStyle": "dark",
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.gthm.player",
+      "infoPlist": {
+        "UIFileSharingEnabled": true,
+        "LSSupportsOpeningDocumentsInPlace": true
+      }
+    },
+    "plugins": ["expo-audio", "expo-document-picker"]
+  }
+}
