@@ -1,0 +1,29 @@
+name: Build GTHM iOS
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm install
+      - run: npx expo prebuild --platform ios --non-interactive
+      - name: Build unsigned app
+        run: |
+          cd ios
+          xcodebuild -workspace GTHM.xcworkspace -scheme GTHM -configuration Release -sdk iphoneos -derivedDataPath build CODE_SIGNING_ALLOWED=NO
+      - name: Package IPA
+        run: |
+          mkdir -p Payload
+          cp -R ios/build/Build/Products/Release-iphoneos/GTHM.app Payload/
+          zip -r GTHM-unsigned.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: GTHM-unsigned-IPA
+          path: GTHM-unsigned.ipa
