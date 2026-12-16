@@ -106,13 +106,13 @@ export default function App() {
       for (let i = 0; i < (result.assets || []).length; i++) {
         const file = result.assets[i];
         if (!file?.uri) continue;
-        const safeName = (file.name || `audio-${Date.now()}-${i}.m4a`).replace(/[^\\w.-]/g, "_");
+        const safeName = (file.name || `audio-${Date.now()}-${i}.m4a`).replace(/[^\w.-]/g, "_");
         const uri = `${FS.documentDirectory}track_${Date.now()}_${i}_${safeName}`;
         await FS.copyAsync({ from: file.uri, to: uri });
         added.push({
           id: uri,
           uri,
-          name: safeName.replace(/\\.[^.]+$/, "")
+          name: safeName.replace(/\.[^.]+$/, "")
         });
       }
 
